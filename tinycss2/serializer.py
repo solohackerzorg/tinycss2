@@ -111,6 +111,12 @@ def _serialize_to(nodes, write):
     bad_pairs = BAD_PAIRS
     previous_type = None
     for node in nodes:
+        if node.type == 'error' and node.kind in (
+                'eof-in-string', 'eof-in-url', 'empty', 'extra-input',
+                'invalid'):
+            # These errors serialize to nothing. Skip them so that a
+            # separator is still inserted between surrounding tokens.
+            continue
         serialization_type = (node.type if node.type != 'literal'
                               else node.value)
         if (previous_type, serialization_type) in bad_pairs:
