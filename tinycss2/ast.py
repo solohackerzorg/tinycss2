@@ -112,6 +112,7 @@ class ParseError(Node):
         elif self.kind in (
                 'eof-in-string', 'eof-in-url', 'empty', 'extra-input',
                 'invalid'):
+            # The invalid or empty construct has already been dropped.
             pass
         else:  # pragma: no cover
             raise TypeError('Can not serialize %r' % self)
