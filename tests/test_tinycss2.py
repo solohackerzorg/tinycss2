@@ -691,6 +691,26 @@ def test_serialize_e_in_unit(source):
     assert serialize(rules) == source.replace('\\45', '\\65')
 
 
+def test_serialize_parse_errors():
+    # Errors for dropped constructs serialize to nothing. See #83.
+    declarations = parse_declaration_list(
+        'color: red; !!! ; background: blue')
+    assert serialize(declarations) == 'color: red;  background: blue;'
+    rules = parse_stylesheet('a { color: red } !!!')
+    assert serialize(rules) == 'a { color: red } '
+    assert serialize(parse_declaration_list('!!!')) == ''
+    assert serialize([parse_one_declaration('')]) == ''
+    assert parse_one_declaration('').serialize() == ''
+    assert serialize([parse_one_rule('a {} b {}')]) == ''
+    assert parse_one_rule('a {} b {}').serialize() == ''
+    for kind in ('empty', 'extra-input', 'invalid'):
+        assert ParseError(1, 1, kind, 'Error.').serialize() == ''
+    # A dropped error must not merge surrounding tokens.
+    error = ParseError(1, 4, 'invalid', 'Invalid declaration.')
+    nodes = [IdentToken(1, 1, 'foo'), error, IdentToken(1, 5, 'bar')]
+    assert serialize(nodes) == 'foo/**/bar'
+
+
 def test_backslash_delim():
     source = '\\\nfoo'
     tokens = parse_component_value_list(source)
